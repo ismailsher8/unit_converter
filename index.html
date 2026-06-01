@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Unit Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #eef0f7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 0.3rem;
+            text-align: center;
+        }
+
+        .tagline {
+            font-size: 0.88rem;
+            color: #9a9ab0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 8px 40px rgba(100, 100, 200, 0.1);
+        }
+
+        .category-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: scroll;
+            padding-bottom: 8px;
+            margin-bottom: 1.8rem;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+        }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid #e5e5f0;
+            background: transparent;
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            color: #888;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            scroll-snap-align: start;
+            flex-shrink: 0;
+        }
+
+        .cat-btn.active {
+            background: #6c63ff;
+            border-color: #6c63ff;
+            color: white;
+            font-weight: 500;
+        }
+
+        label {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid #ebebf5;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            color: #1a1a2e;
+            background: #f8f8fc;
+            outline: none;
+            transition: all 0.2s;
+            appearance: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #6c63ff;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.08);
+        }
+
+        input::placeholder {
+            color: #ccc;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 44px 1fr;
+            align-items: end;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .swap-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1.5px solid #ebebf5;
+            background: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            margin-bottom: 1px;
+            color: #6c63ff;
+        }
+
+        .swap-btn:hover {
+            background: #6c63ff;
+            color: white;
+            border-color: #6c63ff;
+        }
+
+        .select-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: "▾";
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            pointer-events: none;
+            font-size: 0.85rem;
+        }
+
+        select {
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        select option {
+            font-size: 1rem;
+            padding: 8px;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #6c63ff, #a78bfa);
+            border-radius: 16px;
+            padding: 1.4rem 1.6rem;
+            color: white;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .result-label {
+            font-size: 0.72rem;
+            opacity: 0.75;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 6px;
+        }
+
+        .result-value {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .formula {
+            font-size: 0.78rem;
+            color: #bbb;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Unit Converter</h1>
+    <p class="tagline">Fast, clean conversions for engineering units</p>
+
+    <div class="card">
+
+        <div class="category-scroll" id="categories"></div>
+
+        <div class="input-row">
+            <div class="field">
+                <label>Value</label>
+                <input type="number" id="value" placeholder="0">
+            </div>
+            <button class="swap-btn" onclick="swap()" title="Swap units">⇄</button>
+            <div class="field">
+                <label>Result</label>
+                <input type="number" id="resultInput" readonly placeholder="—">
+            </div>
+        </div>
+
+        <div class="select-row">
+            <div class="field">
+                <label>From</label>
+                <div class="select-wrapper">
+                    <select id="from_unit" size="1"></select>
+                </div>
+            </div>
+            <div class="field">
+                <label>To</label>
+                <div class="select-wrapper">
+                    <select id="to_unit" size="1"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-box">
+            <div class="result-label">Conversion</div>
+            <div class="result-value" id="result">Enter a value above</div>
+        </div>
+
+        <div class="formula" id="formula"></div>
+
+    </div>
+
+    <script>
+        const categories = {
+            "Length": {
+                "Meter": 1, "Centimeter": 0.01, "Kilometer": 1000,
+                "Inch": 0.0254, "Foot": 0.3048, "Mile": 1609.344
+            },
+            "Pressure": {
+                "Pascal": 1, "Kilopascal": 1000, "Megapascal": 1e6,
+                "Bar": 1e5, "PSI": 6894.76, "Atm": 101325
+            },
+            "Force": {
+                "Newton": 1, "Kilonewton": 1000,
+                "Pound-force": 4.44822, "Kilogram-force": 9.80665
+            },
+            "Energy": {
+                "Joule": 1, "Kilojoule": 1000,
+                "Calorie": 4.184, "kWh": 3.6e6, "BTU": 1055.06
+            },
+            "Power": {
+                "Watt": 1, "Kilowatt": 1000,
+                "Megawatt": 1e6, "Horsepower": 745.7
+            },
+            "Mass": {
+                "Kilogram": 1, "Gram": 0.001,
+                "Tonne": 1000, "Pound": 0.453592, "Ounce": 0.0283495
+            },
+            "Torque": {
+                "Newton-meter": 1, "Kilonewton-meter": 1000,
+                "Pound-foot": 1.35582, "Pound-inch": 0.112985
+            },
+            "Temperature": {
+                "Celsius": "C", "Fahrenheit": "F", "Kelvin": "K"
+            }
+        };
+
+        let currentCat = "Length";
+
+        function toBase(val, unit) {
+            if (currentCat === "Temperature") {
+                if (unit === "C") return val;
+                if (unit === "F") return (val - 32) * 5 / 9;
+                if (unit === "K") return val - 273.15;
+            }
+            return val * categories[currentCat][unit];
+        }
+
+        function fromBase(val, unit) {
+            if (currentCat === "Temperature") {
+                if (unit === "C") return val;
+                if (unit === "F") return val * 9 / 5 + 32;
+                if (unit === "K") return val + 273.15;
+            }
+            return val / categories[currentCat][unit];
+        }
+
+        function loadCategory(cat) {
+            currentCat = cat;
+            document.querySelectorAll(".cat-btn").forEach(b =>
+                b.classList.toggle("active", b.textContent === cat));
+            const units = Object.keys(categories[cat]);
+            ["from_unit", "to_unit"].forEach((id, i) => {
+                const sel = document.getElementById(id);
+                sel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join("");
+                if (i === 1 && units.length > 1) sel.selectedIndex = 1;
+            });
+            convert();
+        }
+
+        function buildCategories() {
+            document.getElementById("categories").innerHTML =
+                Object.keys(categories).map(c =>
+                    `<button class="cat-btn${c === currentCat ? ' active' : ''}" onclick="loadCategory('${c}')">${c}</button>`
+                ).join("");
+        }
+
+        function convert() {
+            const value = parseFloat(document.getElementById("value").value);
+            const from_unit = document.getElementById("from_unit").value;
+            const to_unit = document.getElementById("to_unit").value;
+
+            if (isNaN(value)) {
+                document.getElementById("result").textContent = "Enter a value above";
+                document.getElementById("resultInput").value = "";
+                document.getElementById("formula").textContent = "";
+                return;
+            }
+
+            const inBase = toBase(value, from_unit);
+            const result = fromBase(inBase, to_unit);
+            const rounded = parseFloat(result.toFixed(6));
+
+            document.getElementById("resultInput").value = rounded;
+            document.getElementById("result").textContent =
+                `${value} ${from_unit} = ${rounded} ${to_unit}`;
+
+            if (currentCat !== "Temperature") {
+                const ratio = parseFloat((categories[currentCat][from_unit] / categories[currentCat][to_unit]).toFixed(6));
+                document.getElementById("formula").textContent =
+                    `1 ${from_unit} = ${ratio} ${to_unit}`;
+            } else {
+                document.getElementById("formula").textContent = "";
+            }
+        }
+
+        function swap() {
+            const f = document.getElementById("from_unit");
+            const t = document.getElementById("to_unit");
+            const v = document.getElementById("resultInput").value;
+            [f.value, t.value] = [t.value, f.value];
+            if (v) document.getElementById("value").value = v;
+            convert();
+        }
+
+        document.getElementById("value").addEventListener("input", convert);
+        document.getElementById("from_unit").addEventListener("change", convert);
+        document.getElementById("to_unit").addEventListener("change", convert);
+
+        buildCategories();
+        loadCategory("Length");
+    </script>
+
+</body>
+
+</html>
